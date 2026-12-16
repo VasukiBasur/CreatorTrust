@@ -1,0 +1,20 @@
+{
+  "name": "collabvault",
+  "version": "1.0.0",
+  "description": "**CreatorTrust** is an educational prototype web application designed for micro-influencers, content creators, small brands, and college clubs. It provides simulated escrow management and automated background content verification without transferring real fiat currency.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}

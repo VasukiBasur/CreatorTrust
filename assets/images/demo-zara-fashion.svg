@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="440" viewBox="0 0 800 440">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="55%" stop-color="#E2E8F0"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="440" fill="url(#bg)"/>
+  <circle cx="640" cy="110" r="145" fill="#0F172A" fill-opacity="0.06"/>
+  <!-- Minimalist Atelier Wardrobe Rack -->
+  <line x1="160" y1="115" x2="640" y2="115" stroke="#1E293B" stroke-width="8" stroke-linecap="round"/>
+  <line x1="200" y1="115" x2="200" y2="355" stroke="#334155" stroke-width="6"/>
+  <line x1="600" y1="115" x2="600" y2="355" stroke="#334155" stroke-width="6"/>
+  <!-- Garment Silhouettes -->
+  <path d="M270 140 L315 115 L360 140 L378 305 L252 305 Z" fill="#1E293B"/>
+  <path d="M385 140 L430 115 L475 140 L490 295 L370 295 Z" fill="#D6D3D1" stroke="#475569" stroke-width="2"/>
+  <path d="M495 145 L535 115 L575 145 L585 280 L485 280 Z" fill="#B45309" fill-opacity="0.85"/>
+  <!-- Handbag -->
+  <rect x="615" y="245" width="90" height="82" rx="12" fill="#0F172A"/>
+  <path d="M635 245 C635 215, 685 215, 685 245" fill="none" stroke="#0F172A" stroke-width="6"/>
+</svg>

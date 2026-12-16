@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="26" fill="#1428A0"/>
+  <ellipse cx="60" cy="60" rx="46" ry="22" fill="none" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="2" transform="rotate(-10 60 60)"/>
+  <text x="60" y="61" text-anchor="middle" dominant-baseline="middle" font-family="Inter,sans-serif" font-size="18" font-weight="800" letter-spacing="1.2" fill="#FFFFFF">SAMSUNG</text>
+</svg>

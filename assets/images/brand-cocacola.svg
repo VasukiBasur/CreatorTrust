@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="26" fill="#DC2626"/>
+  <path d="M18 76 Q60 66 102 74" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-opacity="0.75"/>
+  <text x="60" y="58" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,serif" font-style="italic" font-size="20" font-weight="700" fill="#FFFFFF">Coca-Cola</text>
+</svg>

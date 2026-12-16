@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="440" viewBox="0 0 800 440">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF0F5"/>
+      <stop offset="55%" stop-color="#FCE7F3"/>
+      <stop offset="100%" stop-color="#FBCFE8"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="440" fill="url(#bg)"/>
+  <circle cx="670" cy="90" r="140" fill="#EC4899" fill-opacity="0.12"/>
+  <circle cx="150" cy="360" r="120" fill="#BE185D" fill-opacity="0.08"/>
+  <!-- Stylized Makeup Palette & Lipstick -->
+  <rect x="170" y="130" width="240" height="175" rx="20" fill="#FFFFFF" stroke="#F472B6" stroke-width="3"/>
+  <circle cx="230" cy="185" r="24" fill="#FB7185"/><circle cx="290" cy="185" r="24" fill="#F472B6"/><circle cx="350" cy="185" r="24" fill="#E11D48"/>
+  <circle cx="230" cy="245" r="24" fill="#FDBA74"/><circle cx="290" cy="245" r="24" fill="#C084FC"/><circle cx="350" cy="245" r="24" fill="#BE123C"/>
+  <!-- Lipstick -->
+  <rect x="480" y="185" width="76" height="125" rx="10" fill="#1F2937"/>
+  <rect x="492" y="130" width="52" height="58" rx="4" fill="#F2B705"/>
+  <path d="M500 130 L500 84 C500 72 536 66 536 86 L536 130 Z" fill="#E11D48"/>
+  <!-- Compact Mirror -->
+  <circle cx="635" cy="245" r="56" fill="#FFFFFF" stroke="#DB2777" stroke-width="4"/>
+  <circle cx="635" cy="245" r="42" fill="#FDA4AF" fill-opacity="0.45"/>
+</svg>

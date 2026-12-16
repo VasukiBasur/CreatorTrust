@@ -1,0 +1,4 @@
+# CreatorTrust — Restrict direct web access to verification evidence files
+# Evidence images are streamed strictly through authenticated admin.php?tab=verification&evidence_file=...
+Order Deny,Allow
+Deny from all

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="26" fill="#0F172A"/>
+  <path d="M32 62 C48 44, 70 36, 88 42 C78 48, 68 54, 60 62 Z" fill="#F2B705"/>
+  <text x="60" y="74" text-anchor="middle" font-family="Inter,sans-serif" font-size="24" font-weight="900" letter-spacing="1.5" fill="#FFFFFF">PUMA</text>
+</svg>

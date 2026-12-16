@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="26" fill="#F8FAFC" stroke="#0F172A" stroke-width="4"/>
+  <rect x="18" y="44" width="84" height="32" rx="6" fill="#0F172A"/>
+  <text x="60" y="64" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Minimalist</text>
+</svg>

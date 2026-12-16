@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="440" viewBox="0 0 800 440">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F0FDF4"/>
+      <stop offset="60%" stop-color="#DCFCE7"/>
+      <stop offset="100%" stop-color="#BBF7D0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="440" fill="url(#bg)"/>
+  <circle cx="650" cy="110" r="150" fill="#22C55E" fill-opacity="0.12"/>
+  <circle cx="140" cy="350" r="130" fill="#15803D" fill-opacity="0.10"/>
+  <!-- Serum Dropper Bottle -->
+  <rect x="230" y="150" width="110" height="175" rx="22" fill="#B45309" fill-opacity="0.88"/>
+  <rect x="245" y="195" width="80" height="90" rx="8" fill="#FEFCE8"/>
+  <rect x="262" y="118" width="46" height="34" rx="6" fill="#FFFFFF"/>
+  <rect x="272" y="84" width="26" height="36" rx="12" fill="#166534"/>
+  <!-- Moisturizer Jar -->
+  <rect x="385" y="215" width="135" height="110" rx="20" fill="#FFFFFF" stroke="#16A34A" stroke-width="3"/>
+  <rect x="378" y="188" width="149" height="32" rx="10" fill="#15803D"/>
+  <!-- Botanical Leaves -->
+  <path d="M585 280 C550 200, 620 130, 690 120 C675 200, 645 255, 585 280 Z" fill="#16A34A" fill-opacity="0.85"/>
+  <path d="M565 305 C565 250, 610 215, 675 220 C650 270, 615 300, 565 305 Z" fill="#4ADE80" fill-opacity="0.78"/>
+</svg>

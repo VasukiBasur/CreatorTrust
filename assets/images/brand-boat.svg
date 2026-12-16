@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="26" fill="#111827"/>
+  <polygon points="60,26 90,74 30,74" fill="#DC2626"/>
+  <text x="60" y="67" text-anchor="middle" font-family="Inter,sans-serif" font-size="22" font-weight="900" fill="#FFFFFF">boAt</text>
+</svg>
