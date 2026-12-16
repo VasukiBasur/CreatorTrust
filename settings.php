@@ -6,11 +6,11 @@
 $pageTitle = 'Settings & Diagnostics — CreatorTrust';
 $activePage = 'settings';
 
-require_once __DIR__ . '/includes/header.php';
-require_once __DIR__ . '/includes/sidebar.php';
+require_once __DIR__ . '/includes/auth_helper.php';
 require_once __DIR__ . '/services/DemoDataService.php';
 
-$user = Auth::user();
+$user = Auth::requireAuth();
+$isAdmin = strtolower((string)($user['role'] ?? '')) === 'admin';
 $csrfToken = Auth::csrfToken();
 
 $message = null;
@@ -18,17 +18,27 @@ $messageType = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!Auth::validateCsrf($_POST['csrf_token'] ?? '')) {
+        http_response_code(403);
         $message = "Session security token expired. Please try again.";
         $messageType = "error";
-    } elseif (isset($_POST['reset_data'])) {
-        DemoDataService::resetState();
-        $message = "Simulation state has been reset to default initial test seed data.";
-        $messageType = "success";
-    } elseif (isset($_POST['save_settings'])) {
-        $message = "Platform preferences and simulation parameters updated successfully.";
-        $messageType = "success";
+    } elseif (isset($_POST['reset_data']) || isset($_POST['save_settings'])) {
+        if (!$isAdmin) {
+            http_response_code(403);
+            $message = "Administrator privileges are required to modify platform settings or reset simulation data.";
+            $messageType = "error";
+        } elseif (isset($_POST['reset_data'])) {
+            DemoDataService::resetState();
+            $message = "Simulation state has been reset to default initial test seed data.";
+            $messageType = "success";
+        } else {
+            $message = "Platform preferences and simulation parameters updated successfully.";
+            $messageType = "success";
+        }
     }
 }
+
+require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/includes/sidebar.php';
 ?>
 
 <div class="main-wrapper">
@@ -70,6 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
             </div>
 
+            <?php if ($isAdmin): ?>
             <!-- Demo Mode Configuration Box -->
             <div class="card-panel" style="margin-bottom: 24px; border-left: 4px solid var(--color-burgundy);">
                 <div class="panel-header">
@@ -158,6 +169,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </button>
                 </form>
             </div>
+            <?php endif; ?>
         </div>
     </main>
 

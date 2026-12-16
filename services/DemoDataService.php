@@ -5,9 +5,8 @@
  * between live MySQL PDO and session-persisted simulation.
  */
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once __DIR__ . '/../config/config.php';
+ctEnsureSessionStarted();
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/ContentVerificationService.php';
@@ -4198,40 +4197,68 @@ class DemoDataService {
         self::saveState('notifications', $notifications);
     }
 
-    public static function markNotificationRead(int $id): void {
+    public static function markNotificationRead(int $id, int $userId = 0): bool {
+        if ($id <= 0 || $userId <= 0) {
+            return false;
+        }
+        $updated = false;
         if (Database::isConnected()) {
             try {
-                Database::execute("UPDATE notifications SET is_read = 1 WHERE id = ?", [$id]);
+                $affected = Database::execute(
+                    "UPDATE notifications SET is_read = 1 WHERE id = ? AND user_id = ?",
+                    [$id, $userId]
+                );
+                $updated = $affected > 0;
             } catch (Exception $e) {
                 error_log("[CreatorTrust] markNotificationRead MySQL error: " . $e->getMessage());
             }
         }
 
         $notifications = self::getState('notifications');
+        $stateChanged = false;
         foreach ($notifications as &$n) {
-            if ((int)$n['id'] === $id) {
+            if ((int)($n['id'] ?? 0) === $id && (int)($n['user_id'] ?? 0) === $userId) {
                 $n['is_read'] = 1;
+                $stateChanged = true;
+                $updated = true;
             }
         }
-        self::saveState('notifications', $notifications);
+        if ($stateChanged) {
+            self::saveState('notifications', $notifications);
+        }
+        return $updated;
     }
 
-    public static function markNotificationUnread(int $id): void {
+    public static function markNotificationUnread(int $id, int $userId = 0): bool {
+        if ($id <= 0 || $userId <= 0) {
+            return false;
+        }
+        $updated = false;
         if (Database::isConnected()) {
             try {
-                Database::execute("UPDATE notifications SET is_read = 0 WHERE id = ?", [$id]);
+                $affected = Database::execute(
+                    "UPDATE notifications SET is_read = 0 WHERE id = ? AND user_id = ?",
+                    [$id, $userId]
+                );
+                $updated = $affected > 0;
             } catch (Exception $e) {
                 error_log("[CreatorTrust] markNotificationUnread MySQL error: " . $e->getMessage());
             }
         }
 
         $notifications = self::getState('notifications');
+        $stateChanged = false;
         foreach ($notifications as &$n) {
-            if ((int)$n['id'] === $id) {
+            if ((int)($n['id'] ?? 0) === $id && (int)($n['user_id'] ?? 0) === $userId) {
                 $n['is_read'] = 0;
+                $stateChanged = true;
+                $updated = true;
             }
         }
-        self::saveState('notifications', $notifications);
+        if ($stateChanged) {
+            self::saveState('notifications', $notifications);
+        }
+        return $updated;
     }
 
     public static function markAllNotificationsRead(?int $userId = null): void {

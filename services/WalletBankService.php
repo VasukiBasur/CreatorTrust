@@ -11,11 +11,41 @@ require_once __DIR__ . '/../config/database.php';
 class WalletBankService {
 
     private static function getCipherKey(): string {
-        $seed = (defined('DB_NAME') ? DB_NAME : 'creator_trust')
-            . '|' . (defined('DB_HOST') ? DB_HOST : '127.0.0.1')
-            . '|' . (defined('DB_USER') ? DB_USER : 'root')
-            . '|CreatorTrust_BankVault_2026';
-        return hash('sha256', $seed, true);
+        $rawKey = trim((string)(getenv('BANK_ENCRYPTION_KEY') ?: getenv('APP_ENCRYPTION_KEY') ?: ($_ENV['BANK_ENCRYPTION_KEY'] ?? $_ENV['APP_ENCRYPTION_KEY'] ?? '')));
+        if ($rawKey === '') {
+            $cfg = require __DIR__ . '/../config/config.php';
+            $rawKey = trim((string)($cfg['security']['encryption_key'] ?? ''));
+        }
+        $lower = strtolower($rawKey);
+        if (
+            $rawKey === ''
+            || str_contains($lower, 'change-me')
+            || str_contains($lower, 'replace-with')
+            || str_contains($lower, 'bankvault_2026')
+        ) {
+            throw new RuntimeException('Missing or insecure BANK_ENCRYPTION_KEY environment configuration.');
+        }
+
+        if (str_starts_with($rawKey, 'base64:')) {
+            $decoded = base64_decode(substr($rawKey, 7), true);
+            if ($decoded === false || strlen($decoded) < 32) {
+                throw new RuntimeException('Invalid base64 BANK_ENCRYPTION_KEY length (expected >= 32 bytes).');
+            }
+            return substr($decoded, 0, 32);
+        }
+
+        if (ctype_xdigit($rawKey) && strlen($rawKey) >= 64) {
+            $bin = hex2bin(substr($rawKey, 0, 64));
+            if ($bin === false || strlen($bin) !== 32) {
+                throw new RuntimeException('Invalid hex BANK_ENCRYPTION_KEY configuration.');
+            }
+            return $bin;
+        }
+
+        if (strlen($rawKey) < 32) {
+            throw new RuntimeException('BANK_ENCRYPTION_KEY must be at least 32 characters (64 hex chars recommended).');
+        }
+        return hash('sha256', $rawKey, true);
     }
 
     public static function encryptAccountNumber(string $digits): string {
@@ -200,14 +230,14 @@ class WalletBankService {
             return ['success' => false, 'error' => $val['error']];
         }
 
-        $digits = (string)$val['account_number'];
-        $acctHash = self::hashAccountNumber($userId, $digits);
-        $acctEnc = self::encryptAccountNumber($digits);
-        $last4 = substr($digits, -4);
-        $masked = self::maskAccountNumber($digits);
-
         $pdo = Database::getConnection();
         try {
+            $digits = (string)$val['account_number'];
+            $acctHash = self::hashAccountNumber($userId, $digits);
+            $acctEnc = self::encryptAccountNumber($digits);
+            $last4 = substr($digits, -4);
+            $masked = self::maskAccountNumber($digits);
+
             if ($pdo && !$pdo->inTransaction()) {
                 $pdo->beginTransaction();
             }

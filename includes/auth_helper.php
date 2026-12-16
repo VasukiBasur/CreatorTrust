@@ -4,21 +4,51 @@
  * Enforces real role-based authentication, CSRF security, and route protection.
  */
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+$ctConfig = require_once __DIR__ . '/../config/config.php';
+if (!is_array($ctConfig)) {
+    $ctConfig = require __DIR__ . '/../config/config.php';
 }
-
-require_once __DIR__ . '/../config/config.php';
+ctEnsureSessionStarted();
 require_once __DIR__ . '/format_helper.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../services/DemoDataService.php';
 
 class Auth {
+    private static function isHttpsRequest(): bool {
+        return ctIsHttpsRequest();
+    }
+
+    private static function getSessionLifetime(): int {
+        static $lifetime = null;
+        if ($lifetime !== null) {
+            return $lifetime;
+        }
+        $cfg = require __DIR__ . '/../config/config.php';
+        $lifetime = max(300, (int)($cfg['security']['session_lifetime'] ?? 86400));
+        return $lifetime;
+    }
+
+    public static function ensureSessionStarted(): void {
+        ctEnsureSessionStarted();
+    }
+
     /**
-     * Check if user is currently logged in
+     * Check if user is currently logged in and within configured session lifetime
      */
     public static function check(): bool {
-        return !empty($_SESSION['ct_user']) && is_array($_SESSION['ct_user']);
+        self::ensureSessionStarted();
+        if (empty($_SESSION['ct_user']) || !is_array($_SESSION['ct_user'])) {
+            return false;
+        }
+        $lifetime = self::getSessionLifetime();
+        $now = time();
+        $lastActive = (int)($_SESSION['ct_last_activity'] ?? $_SESSION['ct_login_at'] ?? $now);
+        if (($now - $lastActive) > $lifetime) {
+            self::logout();
+            return false;
+        }
+        $_SESSION['ct_last_activity'] = $now;
+        return true;
     }
 
     /**
@@ -62,33 +92,35 @@ class Auth {
      * Authenticate and set user session
      */
     public static function login(array $user): void {
-        if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
-            session_start();
-        }
+        self::ensureSessionStarted();
         if (session_status() === PHP_SESSION_ACTIVE && !headers_sent()) {
             session_regenerate_id(true);
         }
         // Do not expose password hash in session
         unset($user['password_hash']);
         $_SESSION['ct_user'] = $user;
+        $_SESSION['ct_login_at'] = time();
+        $_SESSION['ct_last_activity'] = time();
     }
 
     /**
      * Log user out and destroy session
      */
     public static function logout(): void {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
+        self::ensureSessionStarted();
         $_SESSION['ct_user'] = null;
-        unset($_SESSION['ct_user']);
+        unset($_SESSION['ct_user'], $_SESSION['ct_login_at'], $_SESSION['ct_last_activity']);
         $_SESSION = [];
         if (ini_get("session.use_cookies") && !headers_sent()) {
             $params = session_get_cookie_params();
-            setcookie(session_name(), '', time() - 42000,
-                $params["path"], $params["domain"],
-                $params["secure"], $params["httponly"]
-            );
+            setcookie(session_name(), '', [
+                'expires' => time() - 42000,
+                'path' => $params["path"] ?: '/',
+                'domain' => $params["domain"] ?: '',
+                'secure' => self::isHttpsRequest() || !empty($params["secure"]),
+                'httponly' => true,
+                'samesite' => 'Lax',
+            ]);
         }
         if (session_status() === PHP_SESSION_ACTIVE) {
             session_destroy();
@@ -102,9 +134,7 @@ class Auth {
     public static function requireAuth(): array {
         if (!self::check()) {
             $intended = $_SERVER['REQUEST_URI'] ?? '';
-            if (session_status() === PHP_SESSION_NONE) {
-                session_start();
-            }
+            self::ensureSessionStarted();
             $_SESSION['intended_url'] = $intended;
             header("Location: " . BASE_URL . "/auth/login.php?error=auth_required");
             exit;
@@ -178,6 +208,7 @@ class Auth {
      * Generate CSRF token
      */
     public static function csrfToken(): string {
+        self::ensureSessionStarted();
         if (empty($_SESSION['csrf_token'])) {
             $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
         }

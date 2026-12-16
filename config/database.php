@@ -47,47 +47,42 @@ class Database {
             $options[PDO::MYSQL_ATTR_MULTI_STATEMENTS] = true;
         }
 
-        $passwordsToTry = array_values(array_unique([
-            $dbConfig['password'],
-            '',
-            'root@123',
-            'root'
-        ]));
+        $configuredPassword = $dbConfig['password'];
+        if ($configuredPassword === null || (($config['app']['env'] ?? 'development') === 'production' && $configuredPassword === '')) {
+            self::$isConnected = false;
+            self::$connectionError = 'Database password environment configuration (DB_PASS) is missing.';
+            error_log("[CreatorTrust DB Error] " . self::$connectionError);
+            return null;
+        }
 
         $lastException = null;
 
-        foreach ($passwordsToTry as $candidatePassword) {
-            try {
-                self::$instance = new PDO($dsn, $dbConfig['username'], $candidatePassword, $options);
-                self::$isConnected = true;
-                self::$connectionError = null;
-                self::ensureTablesInitialized(self::$instance);
-                return self::$instance;
-            } catch (PDOException $e) {
-                $lastException = $e;
-                // Check if error is unknown database (1049)
-                if ($e->getCode() == 1049 || str_contains($e->getMessage(), 'Unknown database')) {
-                    try {
-                        $rootDsn = sprintf('mysql:host=%s;port=%d;charset=%s', $dbConfig['host'], $dbConfig['port'], $dbConfig['charset']);
-                        $tempPdo = new PDO($rootDsn, $dbConfig['username'], $candidatePassword, $options);
-                        $tempPdo->exec("CREATE DATABASE IF NOT EXISTS `{$dbConfig['dbname']}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
-                        $tempPdo = null;
+        try {
+            self::$instance = new PDO($dsn, $dbConfig['username'], $configuredPassword, $options);
+            self::$isConnected = true;
+            self::$connectionError = null;
+            self::ensureTablesInitialized(self::$instance);
+            return self::$instance;
+        } catch (PDOException $e) {
+            $lastException = $e;
+            // Check if error is unknown database (1049)
+            if (($e->getCode() == 1049 || str_contains($e->getMessage(), 'Unknown database'))
+                && preg_match('/^[a-zA-Z0-9_]+$/', (string)$dbConfig['dbname'])
+            ) {
+                try {
+                    $rootDsn = sprintf('mysql:host=%s;port=%d;charset=%s', $dbConfig['host'], $dbConfig['port'], $dbConfig['charset']);
+                    $tempPdo = new PDO($rootDsn, $dbConfig['username'], $configuredPassword, $options);
+                    $tempPdo->exec("CREATE DATABASE IF NOT EXISTS `{$dbConfig['dbname']}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+                    $tempPdo = null;
 
-                        self::$instance = new PDO($dsn, $dbConfig['username'], $candidatePassword, $options);
-                        self::$isConnected = true;
-                        self::$connectionError = null;
-                        self::ensureTablesInitialized(self::$instance);
-                        return self::$instance;
-                    } catch (Exception $initEx) {
-                        error_log("[CreatorTrust DB Warning] Auto DB Creation Failed: " . $initEx->getMessage());
-                    }
+                    self::$instance = new PDO($dsn, $dbConfig['username'], $configuredPassword, $options);
+                    self::$isConnected = true;
+                    self::$connectionError = null;
+                    self::ensureTablesInitialized(self::$instance);
+                    return self::$instance;
+                } catch (Exception $initEx) {
+                    error_log("[CreatorTrust DB Warning] Auto DB Creation Failed: " . $initEx->getMessage());
                 }
-                // If access denied (1045), try next password candidate
-                if ($e->getCode() == 1045 || str_contains($e->getMessage(), 'Access denied')) {
-                    continue;
-                }
-                // For other fatal connection errors, stop trying
-                break;
             }
         }
 

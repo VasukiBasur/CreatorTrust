@@ -81,7 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         exit;
                     }
                 } else {
-                    $error = "Incorrect password. Default demo password is 'password123'.";
+                    $error = "Incorrect password. Please try again.";
                 }
             } else {
                 $error = "No registered account found with that email address.";

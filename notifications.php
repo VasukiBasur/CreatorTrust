@@ -43,18 +43,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $notice = "All notifications marked as read.";
     } elseif (isset($_POST['mark_read_id'])) {
         $nid = (int)$_POST['mark_read_id'];
+        $didMark = false;
         if ($nid > 0) {
-            if (Database::isConnected()) {
-                Database::execute("UPDATE notifications SET is_read = 1 WHERE id = ? AND user_id = ?", [$nid, (int)$user['id']]);
+            $didMark = DemoDataService::markNotificationRead($nid, (int)$user['id']);
+            if ($didMark) {
+                $notice = "Notification marked as read.";
             }
-            DemoDataService::markNotificationRead($nid);
-            $notice = "Notification marked as read.";
         }
         $freshUnread = DemoDataService::getUnreadNotificationCount((int)$user['id']);
         if ($isAjaxReq) {
             header('Content-Type: application/json; charset=utf-8');
+            if (!$didMark) {
+                http_response_code(403);
+                echo json_encode(['success' => false, 'error' => 'Notification not found or access denied.', 'unread_count' => $freshUnread]);
+                exit;
+            }
             echo json_encode(['success' => true, 'notif_id' => $nid, 'unread_count' => $freshUnread, 'message' => 'Notification marked as read.']);
             exit;
+        }
+        if (!$didMark && $nid > 0) {
+            $notice = "Notification not found or access denied.";
         }
     } elseif (isset($_POST['dismiss_notif_id'])) {
         $nid = (int)$_POST['dismiss_notif_id'];

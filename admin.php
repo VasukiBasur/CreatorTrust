@@ -958,7 +958,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // 10. Notifications Management
         elseif ($action === 'mark_notif_read') {
             $nid = (int)($_POST['notif_id'] ?? 0);
-            if ($nid > 0) DemoDataService::markNotificationRead($nid);
+            if ($nid > 0) DemoDataService::markNotificationRead($nid, (int)$user['id']);
             if (!empty($_POST['ajax']) || (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest')) {
                 header('Content-Type: application/json; charset=utf-8');
                 echo json_encode(['success' => true, 'notif_id' => $nid, 'unread_count' => DemoDataService::getUnreadNotificationCount((int)$user['id']), 'message' => 'Notification marked as read.']);
@@ -968,7 +968,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $messageType = "success";
         } elseif ($action === 'mark_notif_unread') {
             $nid = (int)($_POST['notif_id'] ?? 0);
-            if ($nid > 0) DemoDataService::markNotificationUnread($nid);
+            if ($nid > 0) DemoDataService::markNotificationUnread($nid, (int)$user['id']);
             $message = "Notification marked as unread.";
             $messageType = "success";
         } elseif ($action === 'mark_all_notifs_read') {
@@ -982,8 +982,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $messageType = "success";
         } elseif ($action === 'dismiss_notif') {
             $nid = (int)($_POST['notif_id'] ?? 0);
-            if ($nid > 0 && Database::isConnected()) {
-                Database::execute("DELETE FROM notifications WHERE id = ?", [$nid]);
+            if ($nid > 0) {
+                DemoDataService::dismissNotification($nid, (int)$user['id']);
             }
             if (!empty($_POST['ajax']) || (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest')) {
                 header('Content-Type: application/json; charset=utf-8');
@@ -5690,6 +5690,43 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 <?php endif; ?>
 
+function admEscHtml(str) {
+    return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function admSafeUrl(url) {
+    var s = String(url == null ? '' : url).trim();
+    if (!s) return '#';
+    if (/^https?:\/\//i.test(s) || (s.charAt(0) === '/' && s.charAt(1) !== '/')) {
+        return s;
+    }
+    return '#';
+}
+
+function admRenderModalError(bodyEl, msg, withCloseBtn) {
+    bodyEl.innerHTML = '';
+    var box = document.createElement('div');
+    box.className = 'adm-flash error';
+    box.textContent = String(msg || 'Record not found.');
+    bodyEl.appendChild(box);
+    if (withCloseBtn) {
+        var wrap = document.createElement('div');
+        wrap.style.cssText = 'display:flex;justify-content:flex-end;margin-top:12px;';
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'adm-btn adm-btn-outline adm-btn-sm';
+        btn.textContent = 'Close';
+        btn.onclick = admCloseModal;
+        wrap.appendChild(btn);
+        bodyEl.appendChild(wrap);
+    }
+}
+
 function admOpenConfirmModal(opts) {
     var backdrop = document.getElementById('admModalBackdrop');
     var card = document.getElementById('admModalCard');
@@ -6027,7 +6064,7 @@ function admOpenCampaignView(campaignId) {
             if (!res.ok || !res.data || res.data.error) {
                 var errTxt = (res.data && res.data.error) ? res.data.error : 'Campaign record could not be loaded.';
                 titleEl.textContent = 'Campaign Not Found';
-                bodyEl.innerHTML = '<div style="padding:12px 0;color:#B91C1C;font-size:0.86rem;">' + errTxt + '</div><div style="display:flex;justify-content:flex-end;margin-top:12px;"><button type="button" class="adm-btn adm-btn-outline adm-btn-sm" onclick="admCloseModal()">Close</button></div>';
+                admRenderModalError(bodyEl, errTxt, true);
                 admShowToast(errTxt, 'error');
                 return;
             }
@@ -8462,7 +8499,7 @@ function admOpenBrandScope(brandId, scope) {
         .then(function (res) {
             if (!res.ok || !res.d || res.d.error) {
                 if (titleEl) titleEl.textContent = 'Unable to Load Brand';
-                bodyEl.innerHTML = '<div class="adm-flash error">' + ((res.d && res.d.error) || 'Record not found.') + '</div>';
+                admRenderModalError(bodyEl, (res.d && res.d.error) || 'Record not found.', false);
                 return;
             }
             var data = res.d;
@@ -8481,11 +8518,12 @@ function admOpenBrandScope(brandId, scope) {
                 var tb = tbl.querySelector('tbody');
                 list.forEach(function (c) {
                     var tr = document.createElement('tr');
-                    tr.innerHTML = '<td><strong>' + String(c.title || '').replace(/</g, '&lt;') + '</strong><div style="font-size:0.73rem;color:var(--adm-muted);">' + String(c.category || 'General') + ' &bull; ' + String(c.platform || '') + '</div></td>'
+                    var cid = parseInt(c.id, 10) || 0;
+                    tr.innerHTML = '<td><strong>' + admEscHtml(c.title || '') + '</strong><div style="font-size:0.73rem;color:var(--adm-muted);">' + admEscHtml(c.category || 'General') + ' &bull; ' + admEscHtml(c.platform || '') + '</div></td>'
                         + '<td style="font-family:monospace;font-weight:700;">₹' + Number(c.budget || 0).toLocaleString('en-IN') + '</td>'
-                        + '<td>' + (c.app_count || 0) + '</td>'
-                        + '<td><span class="adm-pill navy">' + String(c.status || '').replace(/_/g, ' ') + '</span></td>'
-                        + '<td><a class="adm-btn adm-btn-outline adm-btn-xs" href="' + ADM_BASE_URL + '/campaigns/view.php?id=' + c.id + '">Open</a></td>';
+                        + '<td>' + (parseInt(c.app_count, 10) || 0) + '</td>'
+                        + '<td><span class="adm-pill navy">' + admEscHtml(String(c.status || '').replace(/_/g, ' ')) + '</span></td>'
+                        + '<td><a class="adm-btn adm-btn-outline adm-btn-xs" href="' + admEscHtml(ADM_BASE_URL) + '/campaigns/view.php?id=' + cid + '">Open</a></td>';
                     tb.appendChild(tr);
                 });
                 bodyEl.appendChild(tbl);
@@ -8502,11 +8540,11 @@ function admOpenBrandScope(brandId, scope) {
                 var tb2 = tbl2.querySelector('tbody');
                 clList.forEach(function (c) {
                     var tr = document.createElement('tr');
-                    tr.innerHTML = '<td><strong>' + String(c.title || '').replace(/</g, '&lt;') + '</strong></td>'
-                        + '<td>' + String(c.creator_name || 'Pending Selection').replace(/</g, '&lt;') + '</td>'
-                        + '<td style="font-family:monospace;font-size:0.76rem;">' + String(c.escrow_ref || 'Not Deposited').replace(/</g, '&lt;') + '</td>'
+                    tr.innerHTML = '<td><strong>' + admEscHtml(c.title || '') + '</strong></td>'
+                        + '<td>' + admEscHtml(c.creator_name || 'Pending Selection') + '</td>'
+                        + '<td style="font-family:monospace;font-size:0.76rem;">' + admEscHtml(c.escrow_ref || 'Not Deposited') + '</td>'
                         + '<td style="font-family:monospace;font-weight:700;">₹' + Number(c.budget || 0).toLocaleString('en-IN') + '</td>'
-                        + '<td><span class="adm-pill navy">' + String(c.status || '').replace(/_/g, ' ') + '</span></td>';
+                        + '<td><span class="adm-pill navy">' + admEscHtml(String(c.status || '').replace(/_/g, ' ')) + '</span></td>';
                     tb2.appendChild(tr);
                 });
                 bodyEl.appendChild(tbl2);
@@ -8521,7 +8559,7 @@ function admOpenBrandScope(brandId, scope) {
                     repList.forEach(function (r) {
                         var card = document.createElement('div');
                         card.className = 'adm-modal-summary';
-                        card.innerHTML = '<strong>' + String(r.campaign_title || 'Dispute').replace(/</g, '&lt;') + ' (' + String(r.status || '') + ')</strong><div style="font-size:0.8rem;color:var(--adm-muted);margin-top:4px;">Reason: ' + String(r.reason || '').replace(/</g, '&lt;') + '</div>';
+                        card.innerHTML = '<strong>' + admEscHtml(r.campaign_title || 'Dispute') + ' (' + admEscHtml(r.status || '') + ')</strong><div style="font-size:0.8rem;color:var(--adm-muted);margin-top:4px;">Reason: ' + admEscHtml(r.reason || '') + '</div>';
                         info.appendChild(card);
                     });
                 }
@@ -8561,7 +8599,7 @@ function admOpenCreatorScope(creatorId, scope) {
         .then(function (res) {
             if (!res.ok || !res.d || res.d.error) {
                 if (titleEl) titleEl.textContent = 'Unable to Load Creator';
-                bodyEl.innerHTML = '<div class="adm-flash error">' + ((res.d && res.d.error) || 'Record not found.') + '</div>';
+                admRenderModalError(bodyEl, (res.d && res.d.error) || 'Record not found.', false);
                 return;
             }
             var data = res.d;
@@ -8580,11 +8618,12 @@ function admOpenCreatorScope(creatorId, scope) {
                 var tb = tbl.querySelector('tbody');
                 delivs.forEach(function (d) {
                     var tr = document.createElement('tr');
-                    tr.innerHTML = '<td><strong>' + String(d.campaign_title || '').replace(/</g, '&lt;') + '</strong><div style="font-size:0.72rem;color:var(--adm-muted);">' + String(d.brand_name || '').replace(/</g, '&lt;') + '</div></td>'
-                        + '<td style="max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><a href="' + String(d.content_url || '#').replace(/"/g, '&quot;') + '" target="_blank" rel="noopener noreferrer" style="color:var(--adm-navy);text-decoration:underline;">' + String(d.content_url || '—').replace(/</g, '&lt;') + '</a></td>'
-                        + '<td><span class="adm-pill navy">' + String(d.link_status || d.status || 'PENDING') + '</span></td>'
-                        + '<td><span class="adm-pill gold">' + String(d.capture_status || 'PENDING') + '</span></td>'
-                        + '<td><span class="adm-pill green">' + String(d.retention_status || 'PENDING') + '</span></td>';
+                    var safeHref = admSafeUrl(d.content_url || '#');
+                    tr.innerHTML = '<td><strong>' + admEscHtml(d.campaign_title || '') + '</strong><div style="font-size:0.72rem;color:var(--adm-muted);">' + admEscHtml(d.brand_name || '') + '</div></td>'
+                        + '<td style="max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><a href="' + admEscHtml(safeHref) + '" target="_blank" rel="noopener noreferrer" style="color:var(--adm-navy);text-decoration:underline;">' + admEscHtml(d.content_url || '—') + '</a></td>'
+                        + '<td><span class="adm-pill navy">' + admEscHtml(d.link_status || d.status || 'PENDING') + '</span></td>'
+                        + '<td><span class="adm-pill gold">' + admEscHtml(d.capture_status || 'PENDING') + '</span></td>'
+                        + '<td><span class="adm-pill green">' + admEscHtml(d.retention_status || 'PENDING') + '</span></td>';
                     tb.appendChild(tr);
                 });
                 bodyEl.appendChild(tbl);
@@ -8601,11 +8640,11 @@ function admOpenCreatorScope(creatorId, scope) {
                 var tb2 = tbl2.querySelector('tbody');
                 colList.forEach(function (c) {
                     var tr = document.createElement('tr');
-                    tr.innerHTML = '<td><strong>' + String(c.campaign_title || '').replace(/</g, '&lt;') + '</strong></td>'
-                        + '<td>' + String(c.brand_name || '').replace(/</g, '&lt;') + '</td>'
-                        + '<td>' + String(c.offer_type || '') + '</td>'
+                    tr.innerHTML = '<td><strong>' + admEscHtml(c.campaign_title || '') + '</strong></td>'
+                        + '<td>' + admEscHtml(c.brand_name || '') + '</td>'
+                        + '<td>' + admEscHtml(c.offer_type || '') + '</td>'
                         + '<td style="font-family:monospace;font-weight:700;">₹' + Number(c.offered_amount || c.budget || 0).toLocaleString('en-IN') + '</td>'
-                        + '<td><span class="adm-pill navy">' + String(c.offer_status || '') + ' / ' + String(c.campaign_status || '') + '</span></td>';
+                        + '<td><span class="adm-pill navy">' + admEscHtml(c.offer_status || '') + ' / ' + admEscHtml(c.campaign_status || '') + '</span></td>';
                     tb2.appendChild(tr);
                 });
                 bodyEl.appendChild(tbl2);
@@ -8620,7 +8659,7 @@ function admOpenCreatorScope(creatorId, scope) {
                     repList.forEach(function (r) {
                         var card = document.createElement('div');
                         card.className = 'adm-modal-summary';
-                        card.innerHTML = '<strong>' + String(r.campaign_title || 'Dispute').replace(/</g, '&lt;') + ' (' + String(r.status || '') + ')</strong><div style="font-size:0.8rem;color:var(--adm-muted);margin-top:4px;">Reason: ' + String(r.reason || '').replace(/</g, '&lt;') + '</div>';
+                        card.innerHTML = '<strong>' + admEscHtml(r.campaign_title || 'Dispute') + ' (' + admEscHtml(r.status || '') + ')</strong><div style="font-size:0.8rem;color:var(--adm-muted);margin-top:4px;">Reason: ' + admEscHtml(r.reason || '') + '</div>';
                         box.appendChild(card);
                     });
                 }
@@ -8659,7 +8698,7 @@ function admOpenCollabInspect(campaignId) {
         .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
         .then(function (res) {
             if (!res.ok || !res.d || res.d.error) {
-                bodyEl.innerHTML = '<div class="adm-flash error">' + ((res.d && res.d.error) || 'Unable to load collaboration.') + '</div>';
+                admRenderModalError(bodyEl, (res.d && res.d.error) || 'Unable to load collaboration.', false);
                 return;
             }
             var data = res.d;
@@ -8680,14 +8719,15 @@ function admOpenCollabInspect(campaignId) {
             var invs = data.invoices || [];
             var deliv = data.deliverable;
 
-            var html = '<div class="adm-modal-summary"><strong>' + String(c.title || '').replace(/</g, '&lt;') + '</strong>'
-                + '<div style="font-size:0.8rem;color:var(--adm-muted);margin-top:4px;">Brand: <strong>' + String(c.brand_name || '').replace(/</g, '&lt;') + '</strong> &rarr; Creator: <strong>' + String(c.creator_name || 'Pending Selection').replace(/</g, '&lt;') + '</strong> &bull; Fixed Budget: <strong>₹' + Number(c.budget || 0).toLocaleString('en-IN') + '</strong></div>'
-                + '<div style="font-size:0.77rem;color:var(--adm-muted);margin-top:4px;">Escrow Reference: <code>' + String(esc.tx_reference || 'Not Deposited Yet').replace(/</g, '&lt;') + '</code>' + (invs[0] ? (' &bull; Invoice: <code>' + String(invs[0].invoice_number || '').replace(/</g, '&lt;') + '</code>') : '') + '</div>'
+            var html = '<div class="adm-modal-summary"><strong>' + admEscHtml(c.title || '') + '</strong>'
+                + '<div style="font-size:0.8rem;color:var(--adm-muted);margin-top:4px;">Brand: <strong>' + admEscHtml(c.brand_name || '') + '</strong> &rarr; Creator: <strong>' + admEscHtml(c.creator_name || 'Pending Selection') + '</strong> &bull; Fixed Budget: <strong>₹' + Number(c.budget || 0).toLocaleString('en-IN') + '</strong></div>'
+                + '<div style="font-size:0.77rem;color:var(--adm-muted);margin-top:4px;">Escrow Reference: <code>' + admEscHtml(esc.tx_reference || 'Not Deposited Yet') + '</code>' + (invs[0] ? (' &bull; Invoice: <code>' + admEscHtml(invs[0].invoice_number || '') + '</code>') : '') + '</div>'
                 + '</div>'
                 + stepperHtml;
 
             if (deliv) {
-                html += '<div class="adm-modal-section" style="margin-bottom:12px;"><h4>Deliverable &amp; Verification</h4><div style="font-size:0.8rem;">URL: <a href="' + String(deliv.content_url || '#').replace(/"/g, '&quot;') + '" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;color:var(--adm-navy);">' + String(deliv.content_url || '').replace(/</g, '&lt;') + '</a> &bull; Status: <strong>' + String(deliv.status || 'PENDING') + '</strong></div></div>';
+                var safeDelivUrl = admSafeUrl(deliv.content_url || '#');
+                html += '<div class="adm-modal-section" style="margin-bottom:12px;"><h4>Deliverable &amp; Verification</h4><div style="font-size:0.8rem;">URL: <a href="' + admEscHtml(safeDelivUrl) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;color:var(--adm-navy);">' + admEscHtml(deliv.content_url || '') + '</a> &bull; Status: <strong>' + admEscHtml(deliv.status || 'PENDING') + '</strong></div></div>';
             }
             html += '<div class="adm-modal-section"><h4>Transaction Ledger History (' + txs.length + ')</h4>';
             if (!txs.length) {
@@ -8695,7 +8735,7 @@ function admOpenCollabInspect(campaignId) {
             } else {
                 html += '<div class="adm-table-wrap"><table class="adm-table" style="font-size:0.78rem;"><thead><tr><th>Ref</th><th>Type</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>'
                     + txs.map(function (tx) {
-                        return '<tr><td style="font-family:monospace;">' + String(tx.reference_code || '').replace(/</g, '&lt;') + '</td><td>' + String(tx.transaction_type || '').replace(/</g, '&lt;') + '</td><td style="font-family:monospace;font-weight:700;">₹' + Number(tx.amount || 0).toLocaleString('en-IN') + '</td><td>' + String(tx.status || '').replace(/</g, '&lt;') + '</td><td>' + String(tx.created_at || '') + '</td></tr>';
+                        return '<tr><td style="font-family:monospace;">' + admEscHtml(tx.reference_code || '') + '</td><td>' + admEscHtml(tx.transaction_type || '') + '</td><td style="font-family:monospace;font-weight:700;">₹' + Number(tx.amount || 0).toLocaleString('en-IN') + '</td><td>' + admEscHtml(tx.status || '') + '</td><td>' + admEscHtml(tx.created_at || '') + '</td></tr>';
                     }).join('')
                     + '</tbody></table></div>';
             }
