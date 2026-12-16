@@ -1,4 +1,8 @@
 <?php
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit('Forbidden: CLI execution only.');
+}
 /**
  * CreatorTrust — Safe Incremental Migration: Payment Milestones & Post Retention Tracking
  * Preserves all existing records and relationships while extending schema for:

@@ -1,4 +1,8 @@
 <?php
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit('Forbidden: CLI execution only.');
+}
 /**
  * CreatorTrust — Audited Notification Cleanup & Deduplication Script
  * Safely removes orphan notifications for deleted campaigns, automated E2E test artifacts,

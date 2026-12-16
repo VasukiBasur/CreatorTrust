@@ -1,4 +1,8 @@
 <?php
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit('Forbidden: CLI execution only.');
+}
 /**
  * CreatorTrust — Notification Hygiene Cleanup Script
  * Removes duplicate/spam test notifications and caps unread noise cleanly while preserving real transaction & dispute records.

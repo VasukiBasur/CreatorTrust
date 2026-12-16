@@ -1,4 +1,8 @@
 <?php
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit('Forbidden: CLI execution only.');
+}
 /**
  * CreatorTrust — Automatic Verification, Playwright Snapshot & Retention Schema Migration
  * Idempotent migration adding link_verifications, content_snapshots, verification_jobs,

@@ -1,4 +1,8 @@
 <?php
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit('Forbidden: CLI execution only.');
+}
 /**
  * CreatorTrust — Safe Incremental Database Migration
  * Adds Admin Governance, Creator-Brand Collaboration, and Dispute features.

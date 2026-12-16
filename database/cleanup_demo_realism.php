@@ -1,4 +1,8 @@
 <?php
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit('Forbidden: CLI execution only.');
+}
 /**
  * CreatorTrust — Safe Database Cleanup & Newly-Launched Platform Realism Audit
  * 1. Deletes leaked synthetic E2E/TEMP/PW_SYNC test campaigns and their child records.

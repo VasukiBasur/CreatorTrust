@@ -1,4 +1,8 @@
 <?php
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit('Forbidden: CLI execution only.');
+}
 /**
  * CreatorTrust — Payment Gateway, Awaiting Payment & Escrow Transaction Ledger Migration
  * Idempotently upgrades campaigns.status, escrow_transactions ENUMs/columns, and creates escrow_payment_orders.

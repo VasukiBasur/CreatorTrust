@@ -1,4 +1,8 @@
 <?php
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit('Forbidden: CLI execution only.');
+}
 /**
  * Safe one-time reconciliation of leftover E2E test rows + idempotent seeding of
  * clearly labeled Simulated Demo Brands & Campaigns (Nykaa, Mamaearth, Zara, Chanel).

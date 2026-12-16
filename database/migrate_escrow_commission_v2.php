@@ -1,4 +1,8 @@
 <?php
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit('Forbidden: CLI execution only.');
+}
 /**
  * Safe idempotent migration for CreatorTrust Admin Payment, 10% Commission & Escrow v2.
  * Preserves all existing records.

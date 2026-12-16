@@ -1,4 +1,8 @@
 <?php
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit('Forbidden: CLI execution only.');
+}
 /**
  * Safe incremental MySQL migration for CreatorTrust Platform Commission, Configurable GST, Revenue Ledger & Invoices.
  */

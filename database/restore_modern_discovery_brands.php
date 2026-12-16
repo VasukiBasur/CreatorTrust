@@ -1,4 +1,8 @@
 <?php
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit('Forbidden: CLI execution only.');
+}
 /**
  * CreatorTrust — Restore Modern Showcase Brands in Discover Campaigns
  * Ensures Nykaa, Mamaearth, Coca-Cola, Myntra, and boAt exist cleanly with

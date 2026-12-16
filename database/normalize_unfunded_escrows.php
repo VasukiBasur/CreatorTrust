@@ -1,4 +1,8 @@
 <?php
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit('Forbidden: CLI execution only.');
+}
 /**
  * Normalize campaigns whose status erroneously claims FUNDS_HELD / READY_FOR_RELEASE
  * without any active HELD escrow_transactions row back to honest AWAITING_PAYMENT.

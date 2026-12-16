@@ -1,4 +1,8 @@
 <?php
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit('Forbidden: CLI execution only.');
+}
 /**
  * Idempotent migration adding campaign_offers.escrow_status
  * (NOT_REQUIRED, AWAITING_DEPOSIT, FUNDED, FAILED) without duplicating tables.

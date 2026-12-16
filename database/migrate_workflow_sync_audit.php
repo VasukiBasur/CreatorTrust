@@ -1,4 +1,8 @@
 <?php
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit('Forbidden: CLI execution only.');
+}
 /**
  * CreatorTrust — Non-Destructive Schema Upgrade for Notification Linking & Workflow Integrity
  * Adds related_campaign_id and related_invitation_id to notifications while preserving all records.
