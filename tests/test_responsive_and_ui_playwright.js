@@ -109,7 +109,7 @@ async function main() {
         const hasViewAppBtn = await pageB.$('[data-brd-view-app]');
         if (hasViewAppBtn) {
             await hasViewAppBtn.click();
-            await pageB.waitForSelector('#brdApplicationDetailModal.open [data-brd-close-modal="brdApplicationDetailModal"]', { timeout: 5000 });
+            await pageB.waitForSelector('#brdApplicationDetailModal.open #brdApplicationDetailBody [data-brd-close-modal="brdApplicationDetailModal"]', { timeout: 5000 });
             const appBody = await pageB.textContent('#brdApplicationDetailBody');
             check('Brand View Application modal displays pitch & Back button', appBody.includes('Back'));
         }

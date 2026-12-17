@@ -6,7 +6,7 @@
            Text (#142B49), Muted (#64748B)
    ===================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500;600&display=swap');
+/* Local/system font stack fallback for reliable offline/production rendering */
 
 :root {
   --adm-navy: #061A38;
@@ -1689,6 +1689,56 @@ a.adm-kpi-card:hover {
   .adm-account-meta {
     display: none;
   }
+}
+
+@media (max-width: 640px) {
+  .adm-top-shell {
+    position: sticky;
+    top: 0;
+  }
+  .adm-main {
+    margin-top: 0 !important;
+  }
+  .adm-topbar {
+    height: auto;
+    min-height: 54px;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    row-gap: 8px;
+    column-gap: 8px;
+  }
+  .adm-topbar-left {
+    flex: 1 1 100%;
+    min-width: 0;
+    gap: 8px;
+  }
+  .adm-console-tag {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+  .adm-topbar-right {
+    flex: 1 1 100%;
+    width: 100%;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .adm-notif-dropdown {
+    position: fixed;
+    top: 106px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+  }
+  .adm-subnav.open {
+    max-height: calc(100vh - 106px);
+  }
+}
+
+@media (max-width: 768px) {
   .adm-main {
     padding: 16px 12px 32px !important;
   }
@@ -2916,76 +2966,11 @@ a.adm-kpi-card:hover {
 }
 
 @media (max-width: 1120px) {
-  .adm-users-card-grid[hidden],
-.adm-table-wrap[hidden],
-.adm-empty[hidden],
-.adm-pagination[hidden],
-.adm-pill[hidden],
-.adm-btn[hidden],
-.adm-toast[hidden] {
-  display: none !important;
-}
-
-.adm-users-filter-bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  width: 100%;
-  margin-bottom: 18px;
-}
-
-.adm-users-search-input {
-  flex: 1 1 280px;
-  min-width: 220px;
-  width: auto;
-  max-width: none;
-}
-
-@media (max-width: 720px) {
-  .adm-users-filter-bar {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .adm-users-filter-bar .adm-input,
-  .adm-users-filter-bar .adm-select,
-  .adm-users-filter-bar .adm-btn {
-    width: 100%;
-  }
-}
-
-.adm-users-card-grid {
+  .adm-users-card-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 680px) {
-  .adm-users-card-grid[hidden],
-.adm-table-wrap[hidden],
-.adm-empty[hidden],
-.adm-pagination[hidden],
-.adm-pill[hidden],
-.adm-btn[hidden],
-.adm-toast[hidden] {
-  display: none !important;
-}
-
-.adm-users-filter-bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  width: 100%;
-  margin-bottom: 18px;
-}
-
-.adm-users-search-input {
-  flex: 1 1 280px;
-  min-width: 220px;
-  width: auto;
-  max-width: none;
-}
-
 @media (max-width: 720px) {
   .adm-users-filter-bar {
     flex-direction: column;
@@ -2996,9 +2981,7 @@ a.adm-kpi-card:hover {
   .adm-users-filter-bar .adm-btn {
     width: 100%;
   }
-}
-
-.adm-users-card-grid {
+  .adm-users-card-grid {
     grid-template-columns: 1fr;
   }
   .adm-users-controls-row {
@@ -3008,6 +2991,19 @@ a.adm-kpi-card:hover {
   .adm-view-toggle {
     align-self: flex-start;
   }
+}
+
+.adm-users-card-grid > *,
+.adm-usr-card,
+.adm-two-col > *,
+.adm-charts-grid > *,
+.adm-case-grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.adm-usr-card-actions {
+  flex-wrap: wrap;
 }
 
 /* Dark Mode Overrides for Users Page */
@@ -3572,4 +3568,16 @@ a.adm-kpi-card:hover {
 [data-theme="dark"] .adm-creator-card {
   background: #172640;
   border-color: #293B59;
+}
+
+@media (max-width: 640px) {
+  .adm-notif-dropdown {
+    position: fixed;
+    top: 106px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+    z-index: 1700;
+  }
 }

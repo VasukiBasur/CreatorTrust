@@ -5,7 +5,7 @@
    Strictly scoped to body.brand-shell-body so Creator & Admin stay untouched.
    ===================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500;600&display=swap');
+/* Local/system font stack fallback for reliable offline/production rendering */
 
 :root {
   --brd-navy: #061A38;
@@ -2403,6 +2403,60 @@ body.brand-shell-body [id^="brd-section-"] {
   .brd-account-meta {
     display: none;
   }
+}
+
+@media (max-width: 640px) {
+  .brd-top-shell {
+    position: sticky;
+    top: 0;
+  }
+  body.brand-shell-body .main-wrapper {
+    padding-top: 0 !important;
+  }
+  .brd-topbar {
+    height: auto;
+    min-height: 54px;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    row-gap: 8px;
+    column-gap: 8px;
+  }
+  .brd-topbar-left {
+    flex: 1 1 100%;
+    min-width: 0;
+    gap: 8px;
+  }
+  .brd-console-tag {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+  .brd-topbar-right {
+    flex: 1 1 100%;
+    width: 100%;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .brd-top-cta {
+    padding: 7px 10px;
+    min-height: 36px;
+  }
+  .brd-notif-dropdown {
+    position: fixed;
+    top: 106px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+  }
+  .brd-subnav.open {
+    max-height: calc(100vh - 106px);
+  }
+}
+
+@media (max-width: 768px) {
   .brd-filter-bar {
     flex-direction: column;
     align-items: stretch;
@@ -3634,5 +3688,25 @@ body.brand-shell-body [id^="brd-section-"] {
   .brd-vh-activity-seg,
   .brd-prog-bar-fill {
     transition: none !important;
+  }
+}
+
+.brd-cards-grid > *,
+.brd-grid-2 > *,
+.brd-grid-3 > *,
+.brd-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  .brd-notif-dropdown {
+    position: fixed;
+    top: 106px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+    z-index: 1700;
   }
 }

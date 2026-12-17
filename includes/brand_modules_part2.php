@@ -2022,7 +2022,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         <button type="button" class="brd-btn-outline brd-btn-sm" id="brdDisputeBrowseBtn">Browse Files</button>
                     </div>
                     <div class="brd-dropzone-preview" id="brdDisputeDropPreview" hidden>
-                        <img id="brdDisputeThumb" src="" alt="Selected evidence preview" class="brd-dropzone-thumb">
+                        <img id="brdDisputeThumb" alt="Selected evidence preview" class="brd-dropzone-thumb" hidden>
                         <div class="brd-dropzone-meta">
                             <strong id="brdDisputeFileName">—</strong>
                             <span id="brdDisputeFileSize">—</span>

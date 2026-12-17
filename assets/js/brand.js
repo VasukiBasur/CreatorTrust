@@ -2585,7 +2585,10 @@
                 objectUrl = null;
             }
             input.value = '';
-            if (thumbEl) thumbEl.src = '';
+            if (thumbEl) {
+                thumbEl.removeAttribute('src');
+                thumbEl.hidden = true;
+            }
             if (previewState) previewState.hidden = true;
             if (emptyState) emptyState.hidden = false;
             if (!keepError) showErr('');
@@ -2612,7 +2615,10 @@
                 try { URL.revokeObjectURL(objectUrl); } catch (e) {}
             }
             objectUrl = URL.createObjectURL(file);
-            if (thumbEl) thumbEl.src = objectUrl;
+            if (thumbEl) {
+                thumbEl.hidden = false;
+                thumbEl.src = objectUrl;
+            }
             if (nameEl) nameEl.textContent = file.name;
             if (sizeEl) sizeEl.textContent = fmtBytes(file.size);
             if (emptyState) emptyState.hidden = true;
